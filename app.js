@@ -7,7 +7,7 @@
   'use strict';
 
   // ───────────────────────── 常數 ─────────────────────────
-  const APP_VERSION = '2026-11-18.1';
+  const APP_VERSION = '2026-12-09.1';
   const CACHE_NAME = 'fj-' + APP_VERSION;           // 必須與 sw.js 的 CACHE 相同
   const PHOTO_CACHE = 'fj-photos';                  // 照片密文的快取，改版不刪
   const SALT_B64 = 'qEM+Nnu2l1V8dK89NBB7VA==';       // 必須與 tools/encrypt.html 相同

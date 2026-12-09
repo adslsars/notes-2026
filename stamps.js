@@ -187,8 +187,8 @@
   const DAYS = () => (C ? C.days : []);
   const dayInfo = (d) => DAYS().find((x) => x.day === d) || null;
   const dateOf = (d) => `2026-${d.slice(0, 2)}-${d.slice(2)}`;
-  const openMs = (d) => jstMs(dateOf(d) + 'T09:00');
-  const closeMs = (d) => openMs(d) + 15 * 3600e3;
+  const openMs = (d) => jstMs(dateOf(d) + 'T08:30');   // 2026-12-09：出題時間改成 08:30
+  const closeMs = (d) => openMs(d) + 15.5 * 3600e3;   // 截止仍是當天 24:00
   const lateUntilMs = () => jstMs(C.lateUntil);
   const dayData = (d) => (ST && ST.days[d]) || null;
   const dowOf = (d) => { const i = dayInfo(d); return i ? i.dow : DOW[new Date(openMs(d)).getUTCDay()]; };
@@ -261,8 +261,8 @@
     return t;
   }
   function latestPing(d) {
-    const vd = variantData(d); if (!vd) return '09:00';
-    const clock = clockOf(d); let best = '09:00';
+    const vd = variantData(d); if (!vd) return '08:30';
+    const clock = clockOf(d); let best = '08:30';
     (vd.pings || []).forEach((p) => { if (tmin(p) <= tmin(clock) && tmin(p) > tmin(best)) best = p; });
     return best;
   }
@@ -463,7 +463,7 @@
     if (!preview && (state === 'open' || state === 'late')) markSeen(d);   // 9:00 前、錯過、蓋章都不記 seen（9:00 前記了會吃掉 9:00 的紅點）
     if (!preview && state === 'missed') { const dr = dayRec(d, true); if (!dr.answerViewed) { dr.answerViewed = true; saveProg(); api.syncTabs(); } renderAnswerPage(root, env); return; }
     if (!preview && state === 'stamped') { renderResult(root, env, false); return; }
-    if (!preview && state === 'future') { root.innerHTML = `<p class="empty">${esc(fmtMD(d, false))} 09:00 開放。</p>`; return; }
+    if (!preview && state === 'future') { root.innerHTML = `<p class="empty">${esc(fmtMD(d, false))} 08:30 開放。</p>`; return; }
     renderTask(root, env, state);
   }
   function renderTask(root, env, state) {
@@ -994,7 +994,7 @@
     const dr = dayRec(t);
     let line2;
     if (st === 'stamped') line2 = C.now.done;
-    else { const lp = latestPing(t), seen = dr ? dr.seen || '' : ''; line2 = (tmin(lp) > tmin('09:00') && tmin(lp) > (seen ? tmin(seen) : -1)) ? C.now.new : C.now.tap; }
+    else { const lp = latestPing(t), seen = dr ? dr.seen || '' : ''; line2 = (tmin(lp) > tmin('08:30') && tmin(lp) > (seen ? tmin(seen) : -1)) ? C.now.new : C.now.tap; }
     return `<section class="card st-now-card" data-st-act="open-day" data-st-day="${t}"><button class="card-open" type="button" aria-label="${esc(C.now.title)}" data-st-act="open-day" data-st-day="${t}"></button><span class="card-chevron" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span><div class="card-h">${esc(C.now.title)}</div><div class="st-now-title">${esc(titleOf(vd, clockOf(t)))}</div><div class="st-now-sub${line2 === C.now.new ? ' st-new' : ''}">${esc(line2)}</div></section>`;
   }
 
@@ -1003,7 +1003,7 @@
     if (!d || !dayData(d)) return;
     const st = dayState(d);
     if (!extra && !tabVisible()) return;
-    if (!extra && st === 'future') { api.toast(`${fmtMD(d, false)} 09:00 開放`); return; }
+    if (!extra && st === 'future') { api.toast(`${fmtMD(d, false)} 08:30 開放`); return; }
     api.openSheet(Object.assign({ type: 'stamp', day: d, view: 'task' }, extra || {}), trigger);
   }
   let adminTaps = [];
@@ -1018,7 +1018,7 @@
       }
       const t = e.target.closest && e.target.closest('[data-st-act], [data-st-slot]');
       if (!t || !ST) return;
-      if (t.dataset.stSlot) { const d = t.dataset.stSlot; const st = dayState(d); if (st === 'future') { api.toast(`${fmtMD(d, false)} 09:00 開放`); return; } openDay(d, t); return; }
+      if (t.dataset.stSlot) { const d = t.dataset.stSlot; const st = dayState(d); if (st === 'future') { api.toast(`${fmtMD(d, false)} 08:30 開放`); return; } openDay(d, t); return; }
       const act = t.dataset.stAct;
       if (act === 'open-today' || act === 'open-day') { openDay(t.dataset.stDay, t); return; }
       if (act === 'rules-ok') { prog.rulesSeen = true; saveProg(); const c = t.closest('.st-rules'); if (c) { if (c.closest('#view')) { lastTabSig = null; api.render(false); } else c.remove(); } return; }
@@ -1096,7 +1096,7 @@
       const d = dayArg && dayData(dayArg) ? dayArg : (todayKey() || '1210'); clear();
       DAYS().forEach((x) => { if (x.day < d) stampDay(x.day, dayStr(x.day, '12:00')); });
       const vd = variantData(d); const s = vd.stages[0]; const w = s.wrong || DEFAULT_WRONG; const maxWait = Math.max(...w.waits);
-      const at = s.answerAt || s.inputAt || '09:00'; const m = tmin(at) + 5; now = now || dayStr(d, `${fmtMin(m)}:00`);
+      const at = s.answerAt || s.inputAt || '08:30'; const m = tmin(at) + 5; now = now || dayStr(d, `${fmtMin(m)}:00`);
       const nowMs = jstMs(now); const sr = sRec(d, variantName(d), s.id, true); const rec = vd.wrongScope === 'variant' ? vRec(d, variantName(d), true) : sr;
       rec.wrong = w.waits.indexOf(maxWait) + 1; rec.lockUntil = nowMs + maxWait * 1000; rec.lockWait = maxWait;
     } else return false;
